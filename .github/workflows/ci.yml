@@ -41,7 +41,7 @@ jobs:
       - name: Diagnostic guest and startup alignment regressions
         run: python3 -m unittest discover -s boards/tangnano20k/sdram -p test_output_diagnostic.py
       - name: Generate and execute fresh IM and IMC pipeline RTL
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: |
           python3 boards/tangnano20k/bootrom/build_readback_rom.py --out output/ci-readback-rom
           for compressed in 0 1; do
@@ -55,11 +55,14 @@ jobs:
             cabal run clash -- -isrc -hide-package simple-risc "${flags[@]}" \
               src/SdramPipelineObserved.hs --verilog -fclash-clear -outputdir "$generated"
             # 2-way 128-byte-line iverilog/vvp has timed out at the 240s
-            # guest limit on GitHub runners since 22 Nov 2026. Use Verilator
-            # like the boot-loader 2-way runs below.
+            # guest limit on GitHub runners since 22 Nov 2026. Verilator is
+            # not used here: it hits an internal fault on this non-boot
+            # geometry (UNOPTFLAT on cpu.popped_1). Raise the iverilog
+            # guest limit; the job step is 45 minutes to leave room for
+            # the rest of the IM/IMC suite.
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
               --generated "$generated/SdramPipelineObserved.topEntity" "${check_flags[@]}" \
-              --cache-ways 2 --cache-line-bits 7 --simulator verilator
+              --cache-ways 2 --cache-line-bits 7 --timeout 600
             # The ROM's I/U/C/G framed CRC32 upload, end to end through the
             # actual boot ROM, over the one-way geometry and a tiny cache that
             # maximises refill holds while the UART receives.

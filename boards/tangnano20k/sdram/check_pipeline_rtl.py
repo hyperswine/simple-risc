@@ -427,6 +427,8 @@ def main():
     parser.add_argument('--out', type=Path, help='explicit isolated experiment output directory')
     parser.add_argument('--compressed', action='store_true')
     parser.add_argument('--simulator', choices=['iverilog', 'verilator'], default='iverilog')
+    parser.add_argument('--timeout', type=int,
+                        help='guest simulation timeout in seconds; default 900 with --boot-loader, otherwise 240')
     parser.add_argument('--cache-line-bits', type=int, choices=range(7, 13), default=11,
                         help='11 with --cache-ways 2 (or 12 with --cache-ways 1) selects the production 64 KiB cache; 7 stresses small-cache conflicts')
     parser.add_argument('--cache-ways', type=int, choices=[1, 2], default=2,
@@ -570,7 +572,10 @@ def main():
         run(command)
         executable=['vvp',out/'sim']
     common=[*executable,f'+IMAGE={out}/image.hex',f'+WORDS={len(image)//4}',*effect_args]
-    output=run(common,timeout=900 if args.boot_loader else 240)
+    if args.timeout is not None and args.timeout < 1:
+        parser.error('--timeout must be a positive number of seconds')
+    sim_timeout = args.timeout if args.timeout is not None else (900 if args.boot_loader else 240)
+    output=run(common,timeout=sim_timeout)
     expected=('PASS: ROM I/U/C upload-only' if args.upload_pattern else
               'PASS: debug ROM memory dump' if args.loader_command=='D' else
               'PASS: extended ROM T/Q/V/H UART loader' if args.loader_command=='H' else
