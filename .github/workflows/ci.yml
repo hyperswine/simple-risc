@@ -54,15 +54,14 @@ jobs:
             generated="$PWD/output/ci-generated-$compressed"
             cabal run clash -- -isrc -hide-package simple-risc "${flags[@]}" \
               src/SdramPipelineObserved.hs --verilog -fclash-clear -outputdir "$generated"
-            # 2-way 128-byte-line iverilog/vvp has timed out at the 240s
-            # guest limit on GitHub runners since 22 Nov 2026. Verilator is
-            # not used here: it hits an internal fault on this non-boot
-            # geometry (UNOPTFLAT on cpu.popped_1). Raise the iverilog
-            # guest limit; the job step is 45 minutes to leave room for
-            # the rest of the IM/IMC suite.
+            # 2-way 128-byte-line iverilog/vvp exceeds 600s on GitHub runners
+            # (it first hit the 240s guest limit on 22 Nov 2026). Verilator
+            # --binary -O3 faults on this non-boot geometry (UNOPTFLAT on
+            # cpu.popped_1); check_pipeline_rtl.py uses -O1 -Wno-UNOPTFLAT
+            # for non-boot Verilator runs.
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
               --generated "$generated/SdramPipelineObserved.topEntity" "${check_flags[@]}" \
-              --cache-ways 2 --cache-line-bits 7 --timeout 600
+              --cache-ways 2 --cache-line-bits 7 --simulator verilator
             # The ROM's I/U/C/G framed CRC32 upload, end to end through the
             # actual boot ROM, over the one-way geometry and a tiny cache that
             # maximises refill holds while the UART receives.

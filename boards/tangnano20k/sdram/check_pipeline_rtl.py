@@ -564,7 +564,11 @@ def main():
         for source in sources:
             target=out/('sv-'+source.name)
             target.write_text(sv_safe(source.read_text()));copied.append(target)
-        run(['verilator','--binary','--timing','-O3','-Wno-fatal','-Wno-lint','-Wno-style',
+        # Non-boot 2-way 128-byte-line RTL trips a Verilator internal fault at
+        # -O3 after UNOPTFLAT on cpu.popped_1. -O1 plus -Wno-UNOPTFLAT is the
+        # setting that should compile that geometry; boot-loader runs keep -O3.
+        opt=['-O1','-Wno-UNOPTFLAT'] if not args.boot_loader else ['-O3']
+        run(['verilator','--binary','--timing',*opt,'-Wno-fatal','-Wno-lint','-Wno-style',
              '--top-module','pipeline_cpu_tb','--Mdir',out/'obj','-j','4',*params,*copied,
              HERE/'pipeline_fence_assertions.v',HERE/'pipeline_cache.v',HERE/'clock_bridge.v',args.sdram_rtl.resolve(),args.burst_rtl.resolve(),HERE/'pipeline_cpu_tb.v'],timeout=300)
         executable=[out/'obj/Vpipeline_cpu_tb']
