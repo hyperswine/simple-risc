@@ -64,15 +64,18 @@ jobs:
               --cache-ways 2 --cache-line-bits 7 --simulator verilator
             # The ROM's I/U/C/G framed CRC32 upload, end to end through the
             # actual boot ROM, over the one-way geometry and a tiny cache that
-            # maximises refill holds while the UART receives.
+            # maximises refill holds while the UART receives. iverilog/vvp
+            # timed out at 900s on the 1-way 4 KiB-line run once the
+            # preceding 2-way check started passing (29 Nov 2026). Use
+            # Verilator like the 2-way boot-loader runs below.
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
               --generated "$generated/SdramPipelineObserved.topEntity" "${check_flags[@]}" \
               --boot-loader --loader-command U --uart-bit-cycles 32 \
-              --cache-ways 1 --cache-line-bits 12
+              --cache-ways 1 --cache-line-bits 12 --simulator verilator
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
               --generated "$generated/SdramPipelineObserved.topEntity" "${check_flags[@]}" \
               --boot-loader --loader-command U --uart-bit-cycles 32 \
-              --cache-ways 1 --cache-line-bits 7
+              --cache-ways 1 --cache-line-bits 7 --simulator verilator
             # Real UART timing and a non-executable zero payload distinguish
             # upload acceptance from memory readback and guest computation.
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
