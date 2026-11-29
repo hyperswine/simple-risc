@@ -427,6 +427,8 @@ def main():
     parser.add_argument('--out', type=Path, help='explicit isolated experiment output directory')
     parser.add_argument('--compressed', action='store_true')
     parser.add_argument('--simulator', choices=['iverilog', 'verilator'], default='iverilog')
+    parser.add_argument('--timeout', type=int,
+                        help='guest simulation timeout in seconds; default 900 with --boot-loader, otherwise 240')
     parser.add_argument('--cache-line-bits', type=int, choices=range(7, 13), default=11,
                         help='11 with --cache-ways 2 (or 12 with --cache-ways 1) selects the production 64 KiB cache; 7 stresses small-cache conflicts')
     parser.add_argument('--cache-ways', type=int, choices=[1, 2], default=2,
@@ -562,15 +564,31 @@ def main():
         for source in sources:
             target=out/('sv-'+source.name)
             target.write_text(sv_safe(source.read_text()));copied.append(target)
-        run(['verilator','--binary','--timing','-O3','-Wno-fatal','-Wno-lint','-Wno-style',
-             '--top-module','pipeline_cpu_tb','--Mdir',out/'obj','-j','4',*params,*copied,
-             HERE/'pipeline_fence_assertions.v',HERE/'pipeline_cache.v',HERE/'clock_bridge.v',args.sdram_rtl.resolve(),args.burst_rtl.resolve(),HERE/'pipeline_cpu_tb.v'],timeout=300)
+        # Non-boot 2-way 128-byte-line RTL trips a Verilator internal fault at
+        # -O3 after UNOPTFLAT on cpu.popped_1. -O1 plus -Wno-UNOPTFLAT is the
+        # setting that has compiled that geometry; boot-loader runs keep -O3.
+        # Use one thread: Verilator 5.032 also faulted nondeterministically
+        # at -O1 -j 4 on a later CI run after a successful one. Retry once
+        # if the compiler still hits an internal fault.
+        opt=['-O1','-Wno-UNOPTFLAT'] if not args.boot_loader else ['-O3']
+        vcmd=['verilator','--binary','--timing',*opt,'-Wno-fatal','-Wno-lint','-Wno-style',
+              '--top-module','pipeline_cpu_tb','--Mdir',out/'obj','-j','1',*params,*copied,
+              HERE/'pipeline_fence_assertions.v',HERE/'pipeline_cache.v',HERE/'clock_bridge.v',args.sdram_rtl.resolve(),args.burst_rtl.resolve(),HERE/'pipeline_cpu_tb.v']
+        try:
+            run(vcmd,timeout=300)
+        except AssertionError as err:
+            if 'internal fault' not in str(err):
+                raise
+            run(vcmd,timeout=300)
         executable=[out/'obj/Vpipeline_cpu_tb']
     else:
         run(command)
         executable=['vvp',out/'sim']
     common=[*executable,f'+IMAGE={out}/image.hex',f'+WORDS={len(image)//4}',*effect_args]
-    output=run(common,timeout=900 if args.boot_loader else 240)
+    if args.timeout is not None and args.timeout < 1:
+        parser.error('--timeout must be a positive number of seconds')
+    sim_timeout = args.timeout if args.timeout is not None else (900 if args.boot_loader else 240)
+    output=run(common,timeout=sim_timeout)
     expected=('PASS: ROM I/U/C upload-only' if args.upload_pattern else
               'PASS: debug ROM memory dump' if args.loader_command=='D' else
               'PASS: extended ROM T/Q/V/H UART loader' if args.loader_command=='H' else

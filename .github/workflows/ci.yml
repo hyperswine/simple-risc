@@ -41,7 +41,7 @@ jobs:
       - name: Diagnostic guest and startup alignment regressions
         run: python3 -m unittest discover -s boards/tangnano20k/sdram -p test_output_diagnostic.py
       - name: Generate and execute fresh IM and IMC pipeline RTL
-        timeout-minutes: 30
+        timeout-minutes: 45
         run: |
           python3 boards/tangnano20k/bootrom/build_readback_rom.py --out output/ci-readback-rom
           for compressed in 0 1; do
@@ -54,20 +54,28 @@ jobs:
             generated="$PWD/output/ci-generated-$compressed"
             cabal run clash -- -isrc -hide-package simple-risc "${flags[@]}" \
               src/SdramPipelineObserved.hs --verilog -fclash-clear -outputdir "$generated"
+            # 2-way 128-byte-line iverilog/vvp exceeds 600s on GitHub runners
+            # (it first hit the 240s guest limit on 22 Nov 2026). Verilator
+            # --binary -O3 faults on this non-boot geometry (UNOPTFLAT on
+            # cpu.popped_1); check_pipeline_rtl.py uses -O1 -Wno-UNOPTFLAT
+            # for non-boot Verilator runs.
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
               --generated "$generated/SdramPipelineObserved.topEntity" "${check_flags[@]}" \
-              --cache-ways 2 --cache-line-bits 7
+              --cache-ways 2 --cache-line-bits 7 --simulator verilator
             # The ROM's I/U/C/G framed CRC32 upload, end to end through the
             # actual boot ROM, over the one-way geometry and a tiny cache that
-            # maximises refill holds while the UART receives.
+            # maximises refill holds while the UART receives. iverilog/vvp
+            # timed out at 900s on the 1-way 4 KiB-line run once the
+            # preceding 2-way check started passing (29 Nov 2026). Use
+            # Verilator like the 2-way boot-loader runs below.
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
               --generated "$generated/SdramPipelineObserved.topEntity" "${check_flags[@]}" \
               --boot-loader --loader-command U --uart-bit-cycles 32 \
-              --cache-ways 1 --cache-line-bits 12
+              --cache-ways 1 --cache-line-bits 12 --simulator verilator
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
               --generated "$generated/SdramPipelineObserved.topEntity" "${check_flags[@]}" \
               --boot-loader --loader-command U --uart-bit-cycles 32 \
-              --cache-ways 1 --cache-line-bits 7
+              --cache-ways 1 --cache-line-bits 7 --simulator verilator
             # Real UART timing and a non-executable zero payload distinguish
             # upload acceptance from memory readback and guest computation.
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
