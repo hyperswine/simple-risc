@@ -54,9 +54,12 @@ jobs:
             generated="$PWD/output/ci-generated-$compressed"
             cabal run clash -- -isrc -hide-package simple-risc "${flags[@]}" \
               src/SdramPipelineObserved.hs --verilog -fclash-clear -outputdir "$generated"
+            # 2-way 128-byte-line iverilog/vvp has timed out at the 240s
+            # guest limit on GitHub runners since 22 Nov 2026. Use Verilator
+            # like the boot-loader 2-way runs below.
             python3 boards/tangnano20k/sdram/check_pipeline_rtl.py \
               --generated "$generated/SdramPipelineObserved.topEntity" "${check_flags[@]}" \
-              --cache-ways 2 --cache-line-bits 7
+              --cache-ways 2 --cache-line-bits 7 --simulator verilator
             # The ROM's I/U/C/G framed CRC32 upload, end to end through the
             # actual boot ROM, over the one-way geometry and a tiny cache that
             # maximises refill holds while the UART receives.
