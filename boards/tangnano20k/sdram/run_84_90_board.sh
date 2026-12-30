@@ -41,7 +41,7 @@ PY
   slack="${rest%%:*}"; fs_path="${rest#*:}"
   echo "=== Programming CPU=${cpu} MHz (place=${place}, Fmax=${fmax} MHz, slack=${slack} ns) ==="
   "$LOADER" -b tangnano20k "$fs_path"
-  python3 boards/tangnano20k/run_program.py --port "$PORT" --freq-mhz "$cpu" --identify | tee "$OUT_BASE/cpu${cpu}-identify.log"
+  sol boards/tangnano20k/run_program.sol --port "$PORT" --freq-mhz "$cpu" --identify | tee "$OUT_BASE/cpu${cpu}-identify.log"
   python3 boards/tangnano20k/check_processor.py --port "$PORT" --clock "$((cpu * 1000000))" --ram-base 0x80000000 | tee "$OUT_BASE/cpu${cpu}-processor.log"
   python3 boards/tangnano20k/check_rv32m.py --port "$PORT" --clock "$((cpu * 1000000))" --ram-base 0x80000000 | tee "$OUT_BASE/cpu${cpu}-rv32m.log"
   python3 boards/tangnano20k/check_rv32i.py --port "$PORT" --clock "$((cpu * 1000000))" --ram-base 0x80000000 | tee "$OUT_BASE/cpu${cpu}-rv32i.log"

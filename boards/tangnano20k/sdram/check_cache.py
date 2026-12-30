@@ -15,7 +15,7 @@ subprocess.run(['riscv64-unknown-elf-gcc','-march=rv32im_zicsr_zifencei','-mabi=
  '-nostartfiles','-Wl,--no-warn-rwx-segments','-T',str(here/'link.ld'),
  str(here.parent/'c/crt0.S'),str(here.parent/'c/uart.c'),str(here/'benchmark.c'),'-o',str(elf)],check=True)
 subprocess.run(['riscv64-unknown-elf-objcopy','-O','binary',str(elf),str(binary)],check=True)
-r=subprocess.run(['python3',str(here.parent/'run_program.py'),str(binary),'--port',a.port,
+r=subprocess.run(['sol',str(here.parent/'run_program.sol'),str(binary),'--port',a.port,
  '--freq-mhz',str(a.freq_mhz),'--timeout','60'],
  capture_output=True,text=True,timeout=75)
 assert r.returncode==0,(r.stdout,r.stderr)
