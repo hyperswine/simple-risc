@@ -98,7 +98,8 @@ if [[ -n "${SDRAM_IO_PROFILE:-}" ]];then
 elif [[ "${SDRAM_REQUIRE_IO_MODEL:-0}" == 1 ]];then
   io_args+=(--emit-sdc)
 fi
-python3 "$here/io_timing.py" "${io_args[@]}"
+# The Sol scripts name their files from the repository root; $out and the profile are absolute.
+(cd "$root" && sol boards/tangnano20k/sdram/io_timing.sol "${io_args[@]}")
 case "$mode" in
  test|burst-test) top="$here/test_top.v"; rtl="";;
  core|pipeline|serial)

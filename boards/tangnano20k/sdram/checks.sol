@@ -79,3 +79,67 @@ object depth fields =
 array depth items =
   if items == [] then "[]"
   else "[\n{String.join ",\n" (List.map (fn item -> "{pad (depth + 1)}{item}") items)}\n{pad depth}]".
+
+# --- floats as Python writes them ---
+# A finite float as the exact fraction it is: (negative, numerator, denominator).
+exact : F64 -> (Bool, Int, Int) .
+exact x =
+  bits = Num.bits x;
+  raw = if bits < 0 then bits + 18446744073709551616 else bits;
+  biased = (raw / 4503599627370496) % 2048;
+  low = raw % 4503599627370496;
+  mantissa = if biased == 0 then low else low + 4503599627370496;
+  power = (if biased == 0 then 1 else biased) - 1075;
+  (raw >= 9223372036854775808, if power >= 0 then mantissa * 2 ^ power else mantissa, if power >= 0 then 1 else 2 ^ (0 - power)).
+
+# A fraction to the nearest whole number, a tie going to the even one.
+nearest top bottom =
+  whole = top / bottom;
+  twice = 2 * (top - whole * bottom);
+  if twice > bottom or (twice == bottom and whole % 2 == 1) then whole + 1 else whole.
+
+digitsOf n = "{n}".
+
+# A float with nine decimals, as Python's '{:.9f}' writes it: the exact value rounded, a
+# tie going to the even digit. A negative value that rounds to zero keeps its sign.
+fixed9 : F64 -> String .
+fixed9 x = case exact x of (negative, top, bottom) ->
+  (scaled = nearest (top * 1000000000) bottom;
+   text = digitsOf (scaled % 1000000000);
+   "{if negative then "-" else ""}{scaled / 1000000000}.{String.repeat (9 - String.len text) "0"}{text}").
+
+# The decimal exponent of a positive fraction: the k with 10^k <= value < 10^(k+1).
+# `guess` is within one of it (from the bit length), so the two steps are enough.
+exponent10 top bottom guess =
+  above = fn k -> if k >= 0 then top >= bottom * 10 ^ k else top * 10 ^ (0 - k) >= bottom;
+  if above (guess + 1) then guess + 1 else if above guess then guess else guess - 1.
+
+# The value to `count` significant digits: (digits as a whole number, decimal exponent).
+significant top bottom k count =
+  shift = count - 1 - k;
+  rounded = if shift >= 0 then nearest (top * 10 ^ shift) bottom else nearest top (bottom * 10 ^ (0 - shift));
+  if rounded >= 10 ^ count then (rounded / 10, k + 1) else (rounded, k).
+
+# The text of digits d1..dn with exponent k as Python's repr lays a float out: plain between
+# 1e-4 and 1e16 (with .0 on a whole number), else d.ddde+XX.
+laidOut digits k =
+  stripped = String.join "" (L.reverse (L.dropWhile (fn c -> c == "0") (L.reverse (List.map (fn i -> String.slice digits i (i + 1)) (L.takeWhile (fn i -> i < String.len digits) (List.range 0 (String.len digits)))))));
+  d = if stripped == "" then "0" else stripped;
+  n = String.len d;
+  if k < 0 - 4 or k >= 16 then
+    "{String.slice d 0 1}{if n > 1 then "." + String.slice d 1 n else ""}e{if k < 0 then "-" else "+"}{if (if k < 0 then 0 - k else k) < 10 then "0" else ""}{if k < 0 then 0 - k else k}"
+  else if k < 0 then "0.{String.repeat (0 - k - 1) "0"}{d}"
+  else if n <= k + 1 then "{d}{String.repeat (k + 1 - n) "0"}.0"
+  else "{String.slice d 0 (k + 1)}.{String.slice d (k + 1) n}".
+
+# A finite float as Python's repr and json.dumps write it: the fewest digits that read back
+# as the same float.
+real : F64 -> String .
+real x = case exact x of (negative, top, bottom) ->
+  if top == 0 then (if negative then "-0.0" else "0.0")
+  else (guess = (String.len (digitsOf top) - String.len (digitsOf bottom));
+        k = exponent10 top bottom guess;
+        found = List.fold (fn best count -> if best != "" then best else (case significant top bottom k count of (digits, k2) ->
+            (text = laidOut (digitsOf digits) k2;
+             case Try.parseF64 text of Ok back -> (if Num.bits back == Num.bits (if negative then 0.0 - x else x) then text else "") | Err _ -> ""))) "" (List.range 1 17);
+        "{if negative then "-" else ""}{found}").

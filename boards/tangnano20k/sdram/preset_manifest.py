@@ -65,7 +65,9 @@ def inputs():
         'boards/tangnano20k/sdram/area_census.py',
         'boards/tangnano20k/sdram/path_census.py',
         'tools/PipelineLayout.hs',
-        'boards/tangnano20k/sdram/io_timing.py',
+        'boards/tangnano20k/sdram/io_timing.sol',
+        'boards/tangnano20k/sdram/io_model.sol',
+        'boards/tangnano20k/sdram/checks.sol',
         'boards/tangnano20k/sdram/io_timing_gw2ar18_qn88.json',
         'boards/tangnano20k/check_gowin_timing.sol')]
     return {str(p.relative_to(ROOT)): sha(p) for p in sorted(paths)}
