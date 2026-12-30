@@ -87,8 +87,10 @@ per-hop cell and route delays, LUT drivers and synthesized CE loads. Optional
 bits to source fields with checked register widths and explicit ownership
 bindings. They are analysis metadata; functional tests use named ports.
 
-`diagnose_output.py --build-only --out NEW_DIRECTORY` builds a memory-signature
-workload and a separate paced reporter. Physical runs require `--freq-mhz` and
+`sol boards/tangnano20k/sdram/diagnose_output.sol --build-only --out NEW_DIRECTORY` builds a memory-signature
+workload and a separate paced reporter (`diagnostic.sol` holds the host oracle and the two
+board procedures, `test_output_diagnostic.sol` their tests; `diagnose_output.py` is the
+earlier Python tool, which stays while `run_operating_envelope.py` uses it). Physical runs require `--freq-mhz` and
 `--bitstream` for the image already loaded into SRAM; they keep one UART
 descriptor open. `--uploads-only` never executes its zero/ones/sequence
 payloads: it compares the receive CRC with three memory readback CRCs.
