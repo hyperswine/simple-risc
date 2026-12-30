@@ -101,13 +101,16 @@ nearest top bottom =
 
 digitsOf n = "{n}".
 
-# A float with nine decimals, as Python's '{:.9f}' writes it: the exact value rounded, a
-# tie going to the even digit. A negative value that rounds to zero keeps its sign.
+# A float with a fixed number of decimals, as Python's '{:.Nf}' writes it: the exact value
+# rounded, a tie going to the even digit. A negative value that rounds to zero keeps its sign.
+fixed : Int -> F64 -> String .
+fixed places x = case exact x of (negative, top, bottom) ->
+  (unit = 10 ^ places;
+   scaled = nearest (top * unit) bottom;
+   text = digitsOf (scaled % unit);
+   "{if negative then "-" else ""}{scaled / unit}{if places == 0 then "" else ".{String.repeat (places - String.len text) "0"}{text}"}").
 fixed9 : F64 -> String .
-fixed9 x = case exact x of (negative, top, bottom) ->
-  (scaled = nearest (top * 1000000000) bottom;
-   text = digitsOf (scaled % 1000000000);
-   "{if negative then "-" else ""}{scaled / 1000000000}.{String.repeat (9 - String.len text) "0"}{text}").
+fixed9 x = fixed 9 x.
 
 # The decimal exponent of a positive fraction: the k with 10^k <= value < 10^(k+1).
 # `guess` is within one of it (from the bit length), so the two steps are enough.

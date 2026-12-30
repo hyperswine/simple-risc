@@ -77,7 +77,7 @@ python3 boards/tangnano20k/sdram/check_pipeline_rtl.py --compressed \
 cabal run -v0 pipeline-layout > output/pipeline-layout.json
 ```
 
-`analyze_implementation.py` now retains detailed physical endpoint pins,
+`analyze_implementation.sol` now retains detailed physical endpoint pins,
 per-hop cell and route delays, LUT drivers and synthesized CE loads. Optional
 `--generated`, `--layout` and repeated `--register-layout REGISTER=TYPE` attribute
 bits to source fields with checked register widths and explicit ownership
@@ -97,7 +97,7 @@ MRU registers with a synchronous distributed-RAM lookup. A controlled 48 MHz
 build uses 18.79% fewer logic cells with identical classifier counters.
 `check_cache_mru.sol` compares replacement decisions with the original policy
 and tests lookup/write collisions and a broken-bypass negative control.
-`analyze_implementation.py BUILD --out REPORT.json` extracts Gowin utilization,
+`sol boards/tangnano20k/sdram/analyze_implementation.sol BUILD --out REPORT.json` extracts Gowin utilization,
 module primitives, high-fanout drivers and leading setup paths. The clock
 ceiling remains a separate timing and physical-qualification question.
 

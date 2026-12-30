@@ -1,7 +1,9 @@
 import unittest
 from copy import deepcopy
 from itertools import product
-from run_perf import parse_metrics, stall_breakdown, split_breakdown, SLOT_CAUSES
+from pathlib import Path
+import tempfile
+from run_perf import parse_metrics, stall_breakdown, split_breakdown, SLOT_CAUSES, require_observations
 from benchmark_matrix import check_controls
 
 
@@ -21,6 +23,16 @@ class PerformanceGate(unittest.TestCase):
                      self.output + 'PERF cycles=10\n', self.output.replace('code_fills=2', '')]:
             with self.assertRaises(ValueError):
                 parse_metrics(text, 'BEGIN', 'FPR EXIT 0')
+
+
+class Observations(unittest.TestCase):
+    # Moved here from test_analyze_implementation.py when that analysis moved to Sol.
+    def test_ordinary_top_cannot_silently_supply_observations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'top.v'
+            path.write_text('module top(output clk); endmodule\n')
+            with self.assertRaisesRegex(ValueError, 'missing observation ports'):
+                require_observations([path])
 
 
 class StallBreakdown(unittest.TestCase):
