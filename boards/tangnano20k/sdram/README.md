@@ -57,11 +57,19 @@ checks. `sol boards/tangnano20k/sdram/run_perf.sol IMAGE` is the runner (`perf.s
 counter gate and attribution identities, `test_run_perf.sol` their tests). It also
 supports `--build-only`, `--run-only`, bounded `--jobs`
 and `--timeout`, and optional named-port `--profile-cpu` observations.
-`run_perf.py` is the earlier Python runner: it stays while `benchmark_matrix.py`,
-`check_pipeline_rtl.py`, `check_pipeline_reset.py` and the architecture tests use it. Generate
+`run_perf.py` is the earlier Python runner: it stays while `benchmark_matrix.py`
+and the architecture tests use it. Generate
 `SdramPipelineObserved` for profiling and CPU-level RTL tests; ordinary board
 builds continue to use `SdramPipeline`. Historical matrix receipts without a
 profiling-ABI field explicitly select the archived 2026-10-28 layout.
+The CPU-level RTL tests are
+`sol boards/tangnano20k/sdram/check_pipeline_rtl.sol --generated DIRECTORY` (the
+generated pipeline with its real cache and a delayed RAM runs `pipeline_guest.S`, or with
+`--boot-loader` the actual ROM takes `pipeline_loader_guest.S` over the UART; the options
+are listed at the top of the script) and
+`sol boards/tangnano20k/sdram/check_pipeline_reset.sol --baseline FILE --candidate FILE --out DIRECTORY`
+(two observed cores compared through warm resets). `pipeline_rtl.sol` holds what they
+decide without a simulator, `test_check_pipeline_rtl.sol` its tests.
 `--stall-breakdown` attributes every measured cycle to one issue-slot cause
 (named-v2 ABI); generate the observed top with `-DPIPELINE_SLOT_OBSERVATIONS`
 for it. See [STALL-BREAKDOWN](../../../docs/2026-10-30-STALL-BREAKDOWN.md).
