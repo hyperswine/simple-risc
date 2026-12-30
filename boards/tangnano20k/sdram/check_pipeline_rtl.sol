@@ -88,7 +88,7 @@ checked o =
             ("rom_file", text "--rom-file"), ("loader_command", J.JStr command), ("upload_pattern", if pattern == "" then J.JNull else J.JStr pattern),
             ("upload_words", J.JNum uploadWords), ("raw_readback", J.JBool raw)]),
           ("generated", hashes given),
-          ("sources", hashes (List.concat [List.map (fn name -> "{root}/{R.here}/{name}") ["check_pipeline_rtl.sol", "perf.sol", "pipeline_guest.S", "pipeline_loader_guest.S", "pipeline_cpu_tb.v",
+          ("sources", hashes (List.concat [List.map (fn name -> "{root}/{R.here}/{name}") ["check_pipeline_rtl.sol", "pipeline_rtl.sol", "perf.sol", "pipeline_guest.S", "pipeline_loader_guest.S", "pipeline_cpu_tb.v",
             "pipeline_fence_assertions.v", "check_fence_assertion.sol", "checks.sol", "pipeline_cache.v", "clock_bridge.v"], [sdramRtl, burstRtl]]))];
         save = fn doc -> writeNow "{out}/results.json" (C.pyJson 0 doc + "\n");
         _ = save receipt;
