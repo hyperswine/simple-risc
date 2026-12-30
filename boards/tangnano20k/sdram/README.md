@@ -25,7 +25,7 @@ The selected build uses 15,827 logic cells and closes internal timing at
 The [cache and clock-bridge report](../../../docs/2026-10-19-TANGNANO20K-SDRAM-CACHE.md) makes the historical one-way 72/54 MHz
 pipeline 2.33 times faster on the board's FP-RISC classifier (2.84 s against
 6.61 s): a 64 KiB cache, refills that drain only stores to their own line, and
-an asynchronous-FIFO clock bridge with posted writes. `run_perf.py` simulates
+an asynchronous-FIFO clock bridge with posted writes. `run_perf.sol` simulates
 where the cycles go and matched the board within 1.4%. The current experimental
 default is two-way with `SDRAM_CACHE_WAYS=2` and `SDRAM_CACHE_LINE_BITS=11`
 (64 KiB total); `fprisc-48` deliberately preserves the validated one-way
@@ -53,8 +53,12 @@ freezes a small-classifier guest with a 72 MHz timer and generates both CPU
 variants; `benchmark_matrix.py --out NEW_DIRECTORY` runs all eight cases.
 Use `--resume` to reuse source- and output-validated results. Each result must
 pass the independent classifier oracle as well as successful exit and counter
-checks. `run_perf.py` also supports `--build-only`, `--run-only`, bounded `--jobs`
-and `--timeout`, and optional named-port `--profile-cpu` observations. Generate
+checks. `sol boards/tangnano20k/sdram/run_perf.sol IMAGE` is the runner (`perf.sol` holds its
+counter gate and attribution identities, `test_run_perf.sol` their tests). It also
+supports `--build-only`, `--run-only`, bounded `--jobs`
+and `--timeout`, and optional named-port `--profile-cpu` observations.
+`run_perf.py` is the earlier Python runner: it stays while `benchmark_matrix.py`,
+`check_pipeline_rtl.py`, `check_pipeline_reset.py` and the architecture tests use it. Generate
 `SdramPipelineObserved` for profiling and CPU-level RTL tests; ordinary board
 builds continue to use `SdramPipeline`. Historical matrix receipts without a
 profiling-ABI field explicitly select the archived 2026-10-28 layout.

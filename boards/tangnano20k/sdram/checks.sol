@@ -148,6 +148,35 @@ real x = case exact x of (negative, top, bottom) ->
              case Try.parseF64 text of Ok back -> (if Num.bits back == Num.bits (if negative then 0.0 - x else x) then text else "") | Err _ -> ""))) "" (List.range 1 17);
         "{if negative then "-" else ""}{found}").
 
+# A float as Python's '{:g}' writes it: six significant digits, trailing zeros dropped, an
+# exponent below 1e-4 and from 1e6.
+general : F64 -> String .
+general x = case exact x of (negative, top, bottom) ->
+  if top == 0 then (if negative then "-0" else "0")
+  else (case significant top bottom (exponent10 top bottom (String.len (digitsOf top) - String.len (digitsOf bottom))) 6 of (digits, k) ->
+    (all = digitsOf digits;
+     kept = L.reverse (L.dropWhile (fn c -> c == "0") (L.reverse (List.map (fn i -> String.slice all i (i + 1)) (L.takeWhile (fn i -> i < String.len all) (List.range 0 (String.len all))))));
+     d = String.join "" kept;
+     n = String.len d;
+     size = if k < 0 then 0 - k else k;
+     "{if negative then "-" else ""}{
+       if k < 0 - 4 or k >= 6 then "{String.slice d 0 1}{if n > 1 then "." + String.slice d 1 n else ""}e{if k < 0 then "-" else "+"}{if size < 10 then "0" else ""}{size}"
+       else if k < 0 then "0.{String.repeat (0 - k - 1) "0"}{d}"
+       else if n <= k + 1 then "{d}{String.repeat (k + 1 - n) "0"}"
+       else "{String.slice d 0 (k + 1)}.{String.slice d (k + 1) n}"}")).
+
+# A whole number with a comma between each three digits, as Python's '{:,}' writes it.
+grouped : Int -> String .
+grouped n =
+  digits = digitsOf (if n < 0 then 0 - n else n);
+  first = (String.len digits - 1) % 3 + 1;
+  "{if n < 0 then "-" else ""}{String.slice digits 0 first}{String.join "" (List.map (fn i -> "," + String.slice digits (first + 3 * i) (first + 3 * i + 3)) (L.takeWhile (fn i -> first + 3 * i < String.len digits) (List.range 0 (String.len digits))))}".
+
+# SHA-256 of a file through a tool, for a file a tool wrote in the same statement (which
+# readBytes may not read there).
+fileDigest path = List.fold (fn first word -> if first == "" then word else first) ""
+  (String.words (must ["sh", "-c", "if command -v sha256sum > /dev/null; then sha256sum < \"$1\"; else shasum -a 256 < \"$1\"; fi", "sh", path] 0)).
+
 # --- whole JSON documents ---
 # Any JSON value laid out as json.dumps(indent=2) does, opening at `depth`.
 pyJson : Int -> (value : J.Json | measure value) -> String .
