@@ -95,7 +95,7 @@ The [control-fanout and area analysis](../../../docs/2026-10-28-CONTROL-FANOUT-A
 traces the global hold/break and execution-mode enables, and replaces two-way
 MRU registers with a synchronous distributed-RAM lookup. A controlled 48 MHz
 build uses 18.79% fewer logic cells with identical classifier counters.
-`check_cache_mru.py` compares replacement decisions with the original policy
+`check_cache_mru.sol` compares replacement decisions with the original policy
 and tests lookup/write collisions and a broken-bypass negative control.
 `analyze_implementation.py BUILD --out REPORT.json` extracts Gowin utilization,
 module primitives, high-fanout drivers and leading setup paths. The clock

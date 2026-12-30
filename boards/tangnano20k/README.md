@@ -118,7 +118,7 @@ The SDRAM build uses `bootrom-sdram.hex` and puts the ROM stack at
 `0x8080_0000`; the BRAM build uses `bootrom.hex` and a stack at
 `0x8001_0000`. Keeping the images separate prevents the BRAM core from
 accepting SDRAM-sized writes. `bootrom/build.sh` rebuilds both committed
-images. `bootrom/check_loader.py` runs both actual C parsers with native
+images. `bootrom/check_loader.sol` runs both actual C parsers with native
 UART/memory hooks, including the exact caps, oversized frames, corrupted
 RAM readback, reset causes and legacy commands.
 The [Base loader report](../../docs/2026-10-18-TANGNANO20K-BASE-LOADER.md) records the

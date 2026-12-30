@@ -496,11 +496,11 @@ def main():
     receipt = dict(passed=False, requested=vars(args), generated=generated_hashes,
                    sources={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in
                      [Path(__file__), HERE/'pipeline_cpu_tb.v', HERE/'pipeline_fence_assertions.v',
-                      HERE/'check_fence_assertion.py', HERE/'pipeline_cache.v', HERE/'clock_bridge.v',
+                      HERE/'check_fence_assertion.sol', HERE/'checks.sol', HERE/'pipeline_cache.v', HERE/'clock_bridge.v',
                       args.sdram_rtl.resolve(), args.burst_rtl.resolve()]})
     result_path=out/'results.json'
     result_path.write_text(json.dumps(receipt, indent=2, default=str)+'\n')
-    unit_output = run(['python3', HERE/'check_fence_assertion.py', '--out', out/'fence-assertion'])
+    unit_output = run(['sol', HERE/'check_fence_assertion.sol', '--out', out/'fence-assertion'])
     print(unit_output, end='', flush=True)
     if args.uart_bit_cycles!=868:
         # Change only UART reload constants in simulation copies, never the
