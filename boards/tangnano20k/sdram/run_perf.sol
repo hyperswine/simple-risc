@@ -75,7 +75,7 @@ isHex text = P.allOf (fn c -> (c >= 48 and c <= 57) or (c >= 97 and c <= 102)) t
 fail status why = _ = IO.stderrText "{why}\n"; status.
 stop status = { status = status, out = "", base = J.JNull, start = "", end = "", cpu = "", stall = False, split = False, ran = "" }.
 
-# A tool with its output in a file, in a folder, for at most `limit` milliseconds: its exit
+# A tool with its output in a file, in a folder, for at most `limit` milliseconds (0: no limit): its exit
 # status, or why it did not finish (the reason alone, without the command line before it).
 logged folder limit log argv = case Proc.runNow (ProcessSpec (List.concat [["sh", "-c", "log=\"$1\"; shift; exec \"$@\" > \"$log\" 2>&1", "sh", log], argv]) folder [] "" limit) of
     Ok (ProcessResult code _ _) -> Ok code
@@ -188,7 +188,7 @@ prepare o =
               (if matches then "" else "simulation binary/source/configuration mismatch; rebuild before running", text))
             else (
               _ = writeNow receiptPath "\{\"ready\": false}\n";
-              case logged root 600000 "{out}/build.log" build of
+              case logged root 0 "{out}/build.log" build of
                   Ok 0 -> (text = C.pyJson 0 (J.JObj [("ready", J.JBool True), ("configuration", config), ("binary_sha256", J.JStr (C.fileDigest binary))]) + "\n";
                            _ = writeNow receiptPath text; ("", text))
                 | Ok _ -> (_ = Proc.streamNow (ProcessSpec ["tail", "-c", "4000", "{out}/build.log"] "" [] "" 0); ("verilator build failed", ""))
