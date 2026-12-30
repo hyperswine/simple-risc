@@ -177,6 +177,19 @@ grouped n =
 fileDigest path = List.fold (fn first word -> if first == "" then word else first) ""
   (String.words (must ["sh", "-c", "if command -v sha256sum > /dev/null; then sha256sum < \"$1\"; else shasum -a 256 < \"$1\"; fi", "sh", path] 0)).
 
+# --- tools with long or binary output ---
+# A file a tool wrote, on standard output; the last of it as text (for an error message).
+show path = case Proc.streamNow (ProcessSpec ["cat", path] "" [] "" 0) of _ -> Unit.
+tail path = case Proc.runNow (ProcessSpec ["tail", "-c", "6000", path] "" [] "" 0) of Ok (ProcessResult _ out _) -> out | Err why -> why.
+
+
+# A tool with its two outputs, one after the other, in a file: its exit status, or -1 and
+# why it did not finish. `limit` is in milliseconds; 0 is no limit.
+into log limit argv = case Proc.runNow (ProcessSpec (List.concat [["sh", "-c", "log=\"$1\"; shift; \"$@\" > \"$log\" 2> \"$log.err\"; status=$?; cat \"$log.err\" >> \"$log\"; rm -f \"$log.err\"; exit $status", "sh", log], argv]) "" [] "" limit) of
+    Ok (ProcessResult code _ _) -> (code, "")
+  | Err why -> (0 - 1, case L.last (Str.split "\": " why) of Some reason -> reason | None -> why).
+holds needle path = case run ["grep", "-F", "-q", "--", needle, path] 0 of (0, _, _) -> True | _ -> False.
+
 # --- whole JSON documents ---
 # Any JSON value laid out as json.dumps(indent=2) does, opening at `depth`.
 pyJson : Int -> (value : J.Json | measure value) -> String .

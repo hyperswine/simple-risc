@@ -35,8 +35,16 @@ safeLine reserved line following = case List.fold (fn state run -> case state of
     if word then (String.slice text 0 1, (if Map.member text reserved and next != "(" then "{text}_sv" else text) :: pieces)
     else (case Str.trimLeft text of "" -> (next, text :: pieces) | shown -> (String.slice shown 0 1, text :: pieces)))) (following, []) (L.reverse (runs line)) of
   (next, pieces) -> (String.join "" pieces, next).
-svSafe text = reserved = reservedWords Unit; case List.fold (fn state line -> case state of (following, done) -> (case safeLine reserved line following of (safe, next) -> (next, safe :: done))) ("", []) (L.reverse (Str.split "\n" text)) of
-  (_, done) -> String.join "\n" done.
+# Only a line that holds one of the reserved words is taken apart; for the others the first
+# character is all that is needed (a generated CPU has tens of thousands of lines and a
+# handful of such identifiers). `present` are the reserved words found anywhere in the text.
+svSafe text =
+  reserved = reservedWords Unit;
+  present = List.filter (fn word -> String.contains word text) (List.map (fn pair -> case pair of (word, _) -> word) (Map.entries reserved));
+  case List.fold (fn state line -> case state of (following, done) ->
+      if List.any (fn word -> String.contains word line) present then (case safeLine reserved line following of (safe, next) -> (next, safe :: done))
+      else (case Str.trimLeft line of "" -> (following, line :: done) | shown -> (String.slice shown 0 1, line :: done))) ("", []) (L.reverse (Str.split "\n" text)) of
+    (_, done) -> String.join "\n" done.
 
 # `old` replaced by `new` wherever no identifier character follows it: (the text, how many).
 retimed old new text = case Str.split old text of
