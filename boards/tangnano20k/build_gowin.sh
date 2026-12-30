@@ -87,4 +87,4 @@ PY
 export DYLD_LIBRARY_PATH="$ide/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
 export DYLD_FRAMEWORK_PATH="$ide/lib${DYLD_FRAMEWORK_PATH:+:$DYLD_FRAMEWORK_PATH}"
 "$ide/bin/gw_sh" build.tcl
-python3 "$here/check_gowin_timing.py" "$out/impl/pnr/simple_risc.tr" --freq-mhz "$freq"
+sol "$here/check_gowin_timing.sol" "$out/impl/pnr/simple_risc.tr" --freq-mhz "$freq"

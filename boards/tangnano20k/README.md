@@ -398,7 +398,7 @@ builds intermittently; retry those.
 
 The build checks the requested clock and rejects any internal setup or hold
 violation. Gowin can generate a bitstream even when timing fails; the separate
-`check_gowin_timing.py` guard makes that failure visible to callers.
+`check_gowin_timing.sol` guard makes that failure visible to callers.
 
 The historical [vendor baseline](../../docs/2026-10-06-TANGNANO20K-GOWIN-TIMING.md) failed at
 96 MHz (84.444 MHz maximum). The

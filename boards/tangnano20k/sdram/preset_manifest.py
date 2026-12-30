@@ -67,7 +67,7 @@ def inputs():
         'tools/PipelineLayout.hs',
         'boards/tangnano20k/sdram/io_timing.py',
         'boards/tangnano20k/sdram/io_timing_gw2ar18_qn88.json',
-        'boards/tangnano20k/check_gowin_timing.py')]
+        'boards/tangnano20k/check_gowin_timing.sol')]
     return {str(p.relative_to(ROOT)): sha(p) for p in sorted(paths)}
 
 
@@ -124,7 +124,7 @@ def main():
         clocks = ['--freq-mhz', str(config['cpu_mhz'])]
         if config['memory_mhz'] != config['cpu_mhz']:
             clocks += ['--memory-freq-mhz', str(config['memory_mhz'])]
-        subprocess.run([sys.executable, str(ROOT / 'boards/tangnano20k/check_gowin_timing.py'),
+        subprocess.run(['sol', str(ROOT / 'boards/tangnano20k/check_gowin_timing.sol'),
                         str(timing), *clocks], check=True)
         artifacts = {}
         for name in ('impl/pnr/sdram_test.fs', 'impl/pnr/sdram_test.tr',

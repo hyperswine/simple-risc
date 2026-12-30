@@ -50,4 +50,4 @@ export DYLD_LIBRARY_PATH="$ide/lib" DYLD_FRAMEWORK_PATH="$ide/lib"
 cd "$out"
 rm -f impl/pnr/rv64.tr
 "$ide/bin/gw_sh" build.tcl
-python3 "$here/../check_gowin_timing.py" impl/pnr/rv64.tr --freq-mhz "$freq"
+sol "$here/../check_gowin_timing.sol" impl/pnr/rv64.tr --freq-mhz "$freq"
