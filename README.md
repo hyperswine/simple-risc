@@ -53,7 +53,7 @@ is GPL-3.0-only.
 
 ## Formal safety models
 
-With Maude installed, `python3 formal/check_formal.py` checks the transaction,
+With Maude installed, `sol formal/check_formal.sol` checks the transaction,
 cycle-stepped cache, instruction-fence, and branch-prediction abstractions and
 requires each deliberate fault to produce a counterexample. The cycle cache uses
 a documented 16-step bound; the smaller models are exhaustive. See

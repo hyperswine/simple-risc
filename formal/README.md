@@ -8,7 +8,7 @@ implements these abstractions.
 Run all searches and require every negative control to produce a counterexample:
 
 ```sh
-python3 formal/check_formal.py
+sol formal/check_formal.sol
 ```
 
 Logs and a source-hashed `results.json` go to `output/formal/`. The runner checks
@@ -18,7 +18,7 @@ have their required witness. A good result cannot cancel a failed control in
 another search. Missing, reordered, incomplete or warning-producing searches
 fail. A new run invalidates the preceding success report before starting.
 
-`python3 -m unittest discover -s formal -p test_check_formal.py` checks the gate,
+`sol formal/test_check_formal.sol` checks the gate,
 including real Maude mutations that swap a good model with its negative control
 or remove refill completion. The per-model timeout defaults to 300 seconds;
 `--models` and `--out` select individual models and a separate report directory.
