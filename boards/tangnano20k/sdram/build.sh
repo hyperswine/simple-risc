@@ -342,7 +342,7 @@ if [[ "${SDRAM_SKIP_TIMING_CHECK:-0}" == 1 ]];then
 else
   timing_args=(--freq-mhz "$cpu_freq")
   if [[ "$cpu_freq" != "$freq" ]];then timing_args+=(--memory-freq-mhz "$freq");fi
-  python3 "$here/../check_gowin_timing.py" "$out/impl/pnr/sdram_test.tr" "${timing_args[@]}"
+  sol "$here/../check_gowin_timing.sol" "$out/impl/pnr/sdram_test.tr" "${timing_args[@]}"
 fi
 if [[ -n "${SDRAM_PRESET:-}" ]]; then
   python3 "$here/preset_manifest.py" finish "$out" "$rtl"

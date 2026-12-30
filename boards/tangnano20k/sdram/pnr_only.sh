@@ -74,4 +74,4 @@ PYTHON
 )
 args=(--freq-mhz "$cpu")
 [[ -n "$mem" && "$mem" != "$cpu" ]] && args+=(--memory-freq-mhz "$mem")
-python3 "$here/../check_gowin_timing.py" impl/pnr/sdram_test.tr "${args[@]}"
+sol "$here/../check_gowin_timing.sol" impl/pnr/sdram_test.tr "${args[@]}"

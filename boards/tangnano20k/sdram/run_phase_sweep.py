@@ -116,7 +116,7 @@ def main():
         out = a.out/f'p{phase:g}'
         image = out/'impl/pnr/sdram_test.fs'
         report = out/'impl/pnr/sdram_test.tr'
-        timing = subprocess.run([sys.executable, str(HERE.parent/'check_gowin_timing.py'),
+        timing = subprocess.run(['sol', str(HERE.parent/'check_gowin_timing.sol'),
                                  str(report), '--freq-mhz', '54'], capture_output=True, text=True, check=True)
         assert f'PSDA_SEL("{int(phase/22.5):04b}")' in (out/'pll.v').read_text()
         assert f'-phase {phase:g} ' in (out/'clocks.sdc').read_text()

@@ -47,8 +47,8 @@ def matrix():
             for p in PHASES for kind in ('standalone','integrated')]
 
 def timing(out, source, freq):
-    return subprocess.check_output([sys.executable,
-        str(source/'boards/tangnano20k/check_gowin_timing.py'),
+    return subprocess.check_output(['sol',
+        str(source/'boards/tangnano20k/check_gowin_timing.sol'),
         str(out/'impl/pnr/sdram_test.tr'), '--freq-mhz', str(freq)], text=True).strip()
 
 def build_one(base, case):

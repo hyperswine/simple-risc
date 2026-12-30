@@ -116,11 +116,11 @@ def main():
     def timing_guard_nonfinite():
         report = ROOT/'output/tangnano20k/sdram-pipeline-c72-m54-sd-fpr-trial3/impl/pnr/sdram_test.tr'
         # Argument validation precedes report loading for the core frequency.
-        r = subprocess.run(['python3', str(HERE.parent/'check_gowin_timing.py'),
+        r = subprocess.run(['sol', str(HERE.parent/'check_gowin_timing.sol'),
                             '/not/read', '--freq-mhz', 'nan'], capture_output=True, text=True)
         assert r.returncode == 2 and 'finite and positive' in r.stderr
         if report.exists():
-            r = subprocess.run(['python3', str(HERE.parent/'check_gowin_timing.py'),
+            r = subprocess.run(['sol', str(HERE.parent/'check_gowin_timing.sol'),
                                 str(report), '--freq-mhz', '72', '--memory-freq-mhz', 'inf'],
                                capture_output=True, text=True)
             assert r.returncode == 2 and 'finite and positive' in r.stderr
