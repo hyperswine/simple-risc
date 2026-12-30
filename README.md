@@ -80,3 +80,7 @@ From the sibling `fprisc` checkout, `python3 tools/run_tangnano20k_examples.py
 ../simple-risc/output/tangnano20k/fprisc-48/build-manifest.json`; this loads the
 recorded bitstream into FPGA SRAM. See the
 [FP-RISC preset guide](../fprisc/docs/2026-10-21-TANGNANO20K-PRESET.md).
+
+## Scripting
+
+Scripts around this project (build, test, release and other tooling) are written in [Sol](https://github.com/hyperswine/fprisc), the scripting language of the FP-RISC toolchain, and run with `sol script.sol`. Write new scripts in Sol only: no new Bash or Python scripts. Bash and Python scripts already here stay until they are ported. This is about tooling scripts, not programs written in those languages.
