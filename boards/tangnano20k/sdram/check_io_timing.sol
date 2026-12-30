@@ -67,10 +67,7 @@ present path = status ["test", "-e", path] == 0.
 field name path = case J.parse (slurp path) of Ok doc -> (case J.get name doc of Ok value -> J.render value | Err _ -> "absent") | Err why -> why.
 
 # build.sh with only these SDRAM_ settings in its environment: (status, output, errors).
-build settings mode = C.run (List.concat [
-  ["sh", "-c", "for v in $(env | sed -n 's/^\\(SDRAM_[A-Za-z0-9_]*\\)=.*/\\1/p'); do unset $v; done; exec env \"$@\"", "sh"],
-  List.map (fn pair -> case pair of (name, value) -> "{name}={value}") settings,
-  ["bash", "{here}/build.sh", mode]]) 0.
+build settings mode = C.apart settings ["bash", "{here}/build.sh", mode].
 
 phaseCase pair = case pair of (phase, bits) -> List.all (fn modeCpu -> case modeCpu of (mode, cpu) ->
   (folder = "{out}/phase-{mode}-{phase}";
@@ -130,7 +127,7 @@ throughOk f result = case result of Ok x -> Ok (f x) | Err why -> Err why.
        (code, _, err) -> code == 2 and String.contains "finite and positive" err));
 
    synthetic = "{out}/ARTIFICIAL-TEST-PROFILE.json";
-   _ = writeNow synthetic (M.pyJson 0 profile + "\n");
+   _ = writeNow synthetic (C.pyJson 0 profile + "\n");
    cli = "{out}/cli";
    _ = C.folder cli;
    command = ["sol", "{here}/io_timing.sol", "--freq-mhz", "54", "--phase-degrees", "135", "--out", cli];

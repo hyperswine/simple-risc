@@ -86,7 +86,7 @@ out="${SDRAM_OUT:-$root/output/tangnano20k/sdram-$mode}"
 if [[ -n "${SDRAM_PRESET:-}" ]]; then out="${SDRAM_OUT:-$root/output/tangnano20k/$SDRAM_PRESET}"; fi
 if [[ "$out" != /* ]];then out="$PWD/$out";fi
 if [[ -n "${SDRAM_PRESET:-}" ]]; then
-  python3 "$here/preset_manifest.py" begin "$out"
+  (cd "$root" && sol boards/tangnano20k/sdram/preset_manifest.sol begin "$out")
 fi
 case "${SDRAM_REQUIRE_IO_MODEL:-0}" in 0|1) ;; *) echo "SDRAM_REQUIRE_IO_MODEL must be 0 or 1" >&2;exit 1;;esac
 io_args=(--freq-mhz "$freq" --phase-degrees "$phase" --burst-words "$burst_words" --out "$out")
@@ -346,5 +346,5 @@ else
   sol "$here/../check_gowin_timing.sol" "$out/impl/pnr/sdram_test.tr" "${timing_args[@]}"
 fi
 if [[ -n "${SDRAM_PRESET:-}" ]]; then
-  python3 "$here/preset_manifest.py" finish "$out" "$rtl"
+  (cd "$root" && sol boards/tangnano20k/sdram/preset_manifest.sol finish "$out" "$rtl")
 fi

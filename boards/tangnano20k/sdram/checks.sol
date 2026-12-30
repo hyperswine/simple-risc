@@ -6,6 +6,7 @@
 # The scripts run from the repository root and name files from there.
 L = use "std/list".
 Str = use "std/string".
+J = use "std/jsondoc".
 
 # A tool's exit status, standard output and standard error. `limit` is in milliseconds;
 # 0 is no limit. A tool that cannot start, or runs past its limit, ends the run.
@@ -143,3 +144,31 @@ real x = case exact x of (negative, top, bottom) ->
             (text = laidOut (digitsOf digits) k2;
              case Try.parseF64 text of Ok back -> (if Num.bits back == Num.bits (if negative then 0.0 - x else x) then text else "") | Err _ -> ""))) "" (List.range 1 17);
         "{if negative then "-" else ""}{found}").
+
+# --- whole JSON documents ---
+# Any JSON value laid out as json.dumps(indent=2) does, opening at `depth`.
+pyJson : Int -> (value : J.Json | measure value) -> String .
+pyJson depth value = case value of
+    J.JNull -> "null"
+  | J.JBool b -> (if b then "true" else "false")
+  | J.JNum n -> "{n}"
+  | J.JReal digits -> (if not (String.contains "." digits or String.contains "e" digits or String.contains "E" digits) then (if digits == "-0" then "0" else digits)
+                       else (case Try.parseF64 digits of Ok x -> real x | Err _ -> digits))
+  | J.JStr words -> text words
+  | J.JArr items -> array depth (L.reverse (pyItems (depth + 1) items []))
+  | J.JObj fields -> (if fields == [] then "\{}" else "\{\n{String.join ",\n" (L.reverse (pyFields (depth + 1) fields []))}\n{pad depth}}").
+pyItems : Int -> (items : List J.Json | measure items) -> List String -> List String .
+pyItems depth items done = case items of [] -> done | item :: rest -> pyItems depth rest (pyJson depth item :: done).
+pyFields : Int -> (fields : List (String, J.Json) | measure fields) -> List String -> List String .
+pyFields depth fields done = case fields of [] -> done | (name, inner) :: rest -> pyFields depth rest ("{pad depth}{text name}: {pyJson depth inner}" :: done).
+
+# --- paths and environments ---
+# A path as one absolute name without links, when its folder exists; else as given.
+resolved path = case run ["sh", "-c", "cd \"$(dirname \"$1\")\" 2>/dev/null && printf '%s/%s' \"$(pwd -P)\" \"$(basename \"$1\")\"", "sh", path] 0 of
+  (status, out, _) -> if status == 0 then out else path.
+
+# A tool run with only these SDRAM_ settings in its environment, whatever the caller's
+# shell has exported: (status, output, errors).
+apart settings argv = run (List.concat [
+  ["sh", "-c", "for v in $(env | sed -n 's/^\\(SDRAM_[A-Za-z0-9_]*\\)=.*/\\1/p'); do unset $v; done; exec env \"$@\"", "sh"],
+  List.map (fn pair -> case pair of (name, value) -> "{name}={value}") settings, argv]) 0.
