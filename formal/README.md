@@ -125,8 +125,8 @@ independent read/write reference scoreboard.
 Run them with:
 
 ```sh
-python3 boards/tangnano20k/sdram/check_pipeline_cache.py
-python3 boards/tangnano20k/sdram/check_fence_assertion.py
+sol boards/tangnano20k/sdram/check_pipeline_cache.sol
+sol boards/tangnano20k/sdram/check_fence_assertion.sol
 ```
 
 All 18 cache cases pass. Three assertion-specific negative controls remove
