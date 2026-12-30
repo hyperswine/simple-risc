@@ -77,7 +77,7 @@ if a.simulate:
     subprocess.run(['iverilog','-g2012','-s','rv64_tb','-P',f'rv64_tb.RVC={int(a.compressed)}','-o',str(out/'sim'),str(here/'core.v'),str(here/'compressed.v'),str(here.parent/'sdram/cache.v'),str(here/'testbench.v')],check=True)
     r=subprocess.run(['vvp',str(out/'sim'),f'+IMAGE={out}/image.hex'],capture_output=True,text=True,timeout=120)
 else:
-    r=subprocess.run(['python3',str(here.parent/'run_program.py'),str(out/'stress.bin'),'--port',a.port,'--freq-mhz',str(a.freq_mhz),'--ram-base','0x80000000','--timeout','120'],capture_output=True,text=True,timeout=135)
+    r=subprocess.run(['sol',str(here.parent/'run_program.sol'),str(out/'stress.bin'),'--port',a.port,'--freq-mhz',str(a.freq_mhz),'--ram-base','0x80000000','--timeout','120'],capture_output=True,text=True,timeout=135)
 assert r.returncode==0,(r.stdout,r.stderr)
 assert expected in r.stdout,(expected,r.stdout,r.stderr)
 print('PASS: '+('RV64C mixed fetch, raw illegal traps, pc+2 links, IALIGN16, fence.i and boundary faults' if a.compressed else 'RV64 precise traps, full-width CSRs, mret and fault recovery') if a.traps else f'PASS: {len(rows)+4} independent RV64I/M/W/load/store reference checks')

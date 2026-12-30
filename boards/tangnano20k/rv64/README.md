@@ -59,7 +59,9 @@ Byte 0x04 while running is reserved for a diagnostic CPU-stage character.
 
 The old nonblocking uploader could silently truncate a large frame. The shared
 `run_program.py` now drains every partial write before starting the execution
-timeout; `test_upload.py` exercises backpressure and partial writes. The Base
+timeout; `test_upload.py` exercises backpressure and partial writes.
+`run_program.sol` writes through Sol's port, which does the same, and
+`test_upload.sol` sends a whole 64 KiB image through a full pipe. The Base
 host uploader additionally checks readback before starting the program.
 
 ## Verification, 2026-10-06
@@ -100,6 +102,7 @@ vvp /tmp/rv64-uart
 iverilog -g2012 -s cancel_tb -o /tmp/rv64-cancel \
   boards/tangnano20k/rv64/{core,compressed,cancel_testbench}.v
 vvp /tmp/rv64-cancel
+sol boards/tangnano20k/test_upload.sol
 python3 boards/tangnano20k/test_upload.py
 ```
 

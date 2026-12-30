@@ -101,7 +101,7 @@ host's remaining bytes before replying so the link stays aligned.
 `U` is implemented and passes the native ROM, host-library and simulator tests,
 but it is **not qualified on hardware**: a 2026-10-28 probe returned `ERR HDR`
 on one experimental image while its sibling accepted the identical frame.
-`run_program.py` therefore still defaults to `--protocol p` (`P`+`R`), and
+`run_program.sol` therefore still defaults to `--protocol p` (`P`+`R`), and
 accepted physical results use legacy `Q`/`V`/`H`. Use `--identify` to query a
 board without uploading, `--protocol u` for a CRC-verified upload and guarded
 start, and `--manifest` to check a board's identity against a preset
@@ -181,19 +181,24 @@ boards/tangnano20k/c/build.sh hello
 ```
 
 ```bash
-boards/tangnano20k/run_program.py output/tangnano20k/c/hello.bin
+sol boards/tangnano20k/run_program.sol output/tangnano20k/c/hello.bin
 ```
 
-`run_program.py` loads the image with the `P`/`R` host protocol, sends
+`run_program.sol` loads the image with the `P`/`R` host protocol, sends
 `--input` text, and prints the output until "DONE". It keeps one port session
 open throughout (see the bridge issue below); `--freq-mhz` sets the baud rate
-for a non-default clock.
+for a non-default clock. `run_program.py` and `rom_protocol.py` are the same
+tool and protocol in Python, kept only as the modules the Python board checks
+here still import; they go when those checks are ported. One difference: a Sol
+port cannot change its baud rate while open, so when a board is silent the Sol
+tool does not try the other clocks and cannot name the clock the board
+answers at, as the Python one does.
 
 To run the same program in simulation instead, write the host byte stream to
 a file and replay it through the core's real UART loader with `tb_program.v`:
 
 ```bash
-boards/tangnano20k/run_program.py output/tangnano20k/c/hello.bin --frame /tmp/hello.hex
+sol boards/tangnano20k/run_program.sol output/tangnano20k/c/hello.bin --frame /tmp/hello.hex
 ```
 
 ```bash

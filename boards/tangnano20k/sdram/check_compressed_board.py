@@ -25,7 +25,7 @@ subprocess.run(['riscv64-unknown-elf-gcc','-march=rv32imc_zicsr_zifencei','-mabi
     '-mcmodel=medany','-ffreestanding','-fno-builtin','-nostdlib','-nostartfiles',
     '-Wl,--no-warn-rwx-segments','-T',str(here/'link.ld'),str(here/'compressed_board.S'),'-o',str(elf)],check=True)
 subprocess.run(['riscv64-unknown-elf-objcopy','-O','binary',str(elf),str(binary)],check=True)
-runner=['python3',str(here.parent/'run_program.py'),str(binary),'--freq-mhz',str(a.freq_mhz)]
+runner=['sol',str(here.parent/'run_program.sol'),str(binary),'--freq-mhz',str(a.freq_mhz)]
 subprocess.run([*runner,'--frame',str(frame)],check=True)
 if a.build_only:
     print(f'Built RV32IMC board fixture ({binary.stat().st_size} bytes): {binary}')
