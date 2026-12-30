@@ -41,10 +41,6 @@ float text = case Try.parseF64 text of
 
 stated value = case value of Some _ -> True | None -> False.
 
-# A path as one absolute name without links, when its folder exists; else as given.
-resolved path = case C.run ["sh", "-c", "cd \"$(dirname \"$1\")\" 2>/dev/null && printf '%s/%s' \"$(pwd -P)\" \"$(basename \"$1\")\"", "sh", path] 0 of
-  (status, out, _) -> if status == 0 then out else path.
-
 # End the run with a message and a status; the last line only gives it the caller's type.
 quit status why = _ = IO.stderrText "{why}\n"; _ = Script.exit status; error why.
 
@@ -57,8 +53,8 @@ quit status why = _ = IO.stderrText "{why}\n"; _ = Script.exit status; error why
    _ = if wrong != "" then quit 2 "{usage}\nio_timing.sol: error: {wrong}" else Unit;
    sdc = "{o.out}/sdram-io.sdc";
    manifest = "{o.out}/sdram-io-model.json";
-   profilePath = resolved o.profile;
-   _ = if profilePath == resolved sdc or profilePath == resolved manifest then quit 2 "{usage}\nio_timing.sol: error: input profile must be separate from generated output files" else Unit;
+   profilePath = C.resolved o.profile;
+   _ = if profilePath == C.resolved sdc or profilePath == C.resolved manifest then quit 2 "{usage}\nio_timing.sol: error: input profile must be separate from generated output files" else Unit;
    _ = C.folder o.out;
    # A failed or missing model must not leave constraints from an older run.
    _ = C.must ["rm", "-f", sdc, manifest] 0;

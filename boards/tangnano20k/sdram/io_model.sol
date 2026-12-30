@@ -42,22 +42,6 @@ known value = case value of Some _ -> True | None -> False.
 numberText : (Bool, F64) -> String .
 numberText pair = case pair of (whole, x) -> if whole then "{Num.round x}" else C.real x.
 
-# Any JSON value laid out as json.dumps(indent=2) does, opening at `depth`.
-pyJson : Int -> (value : J.Json | measure value) -> String .
-pyJson depth value = case value of
-    J.JNull -> "null"
-  | J.JBool b -> (if b then "true" else "false")
-  | J.JNum n -> "{n}"
-  | J.JReal text -> (if plainWhole text then (if text == "-0" then "0" else text)
-                     else (case Try.parseF64 text of Ok x -> C.real x | Err _ -> text))
-  | J.JStr text -> C.text text
-  | J.JArr items -> C.array depth (L.reverse (pyItems (depth + 1) items []))
-  | J.JObj fields -> (if fields == [] then "\{}" else "\{\n{String.join ",\n" (L.reverse (pyFields (depth + 1) fields []))}\n{C.pad depth}}").
-pyItems : Int -> (items : List J.Json | measure items) -> List String -> List String .
-pyItems depth items done = case items of [] -> done | item :: rest -> pyItems depth rest (pyJson depth item :: done).
-pyFields : Int -> (fields : List (String, J.Json) | measure fields) -> List String -> List String .
-pyFields depth fields done = case fields of [] -> done | (name, inner) :: rest -> pyFields depth rest ("{C.pad depth}{C.text name}: {pyJson depth inner}" :: done).
-
 # --- the controller's constant ports ---
 # CKE and CS_n are constants in sdram.v and so are not timed outputs; if either stops being
 # the documented constant, the I/O coverage has to be revisited.
@@ -158,7 +142,7 @@ modelFields model = List.concat [[
   ("signoff", "false"),
   ("scope", C.text "Static I/O bounds only; routed path coverage, clock propagation, pulse widths, bus turnaround and SDRAM protocol remain to be checked."),
   ("static_ports", C.object 1 [("O_sdram_cs_n", "0"), ("O_sdram_cke", "1")]),
-  ("profile", pyJson 1 model.profile)],
+  ("profile", C.pyJson 1 model.profile)],
   if not model.complete then [] else [("delays_ns", C.object 1 (List.map (fn d -> case d of (name, low, high) ->
     (name, C.object 2 [("min", numberText low), ("max", numberText high)])) model.delays))]].
 
